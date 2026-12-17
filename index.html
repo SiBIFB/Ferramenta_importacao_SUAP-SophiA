@@ -124,12 +124,37 @@
                 
                 <!-- Lista para Apenas Inclusão -->
                 <div id="listaInclusao" class="mt-3 bg-amber-100/80 p-3 rounded text-amber-900 border border-amber-200/50 text-sm font-mono font-medium flex flex-col gap-2">
-                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">1. Nome;</div>
-                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">2. Matrícula;</div>
-                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">3. Curso;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">1. Nome social;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">2. Nome civil;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">3. Matrícula;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">4. Curso;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">5. Tipo de usuário;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">6. Biblioteca;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">7. Contato residencial - E-mail;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">8. Data de validade;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">9. Inativo.</div>
+                </div>
+
+                <!-- Lista para Atualização -->
+                <div id="listaAtualizacao" class="hidden mt-3 bg-amber-100/80 p-3 rounded text-amber-900 border border-amber-200/50 text-sm font-mono font-medium flex flex-col gap-2">
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">1. Nome social;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">2. Nome civil;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">3. Matrícula;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">4. Curso;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">5. Tipo de usuário;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">6. Biblioteca;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">7. Data de validade;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">8. Inativo.</div>
+                </div>
+
+                <!-- Lista para Servidores -->
+                <div id="listaServidores" class="hidden mt-3 bg-amber-100/80 p-3 rounded text-amber-900 border border-amber-200/50 text-sm font-mono font-medium flex flex-col gap-2">
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">1. Nome social;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">2. Nome civil;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">3. Matrícula;</div>
                     <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">4. Tipo de usuário;</div>
                     <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">5. Biblioteca;</div>
-                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">6. Contato residencial - E-mail;</div>
+                    <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">6. E-mail;</div>
                     <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">7. Data de validade;</div>
                     <div class="bg-white px-3 py-2 rounded shadow-sm border border-amber-100">8. Inativo.</div>
                 </div>
@@ -173,6 +198,22 @@
             if (str === null || str === undefined) return "";
             return String(str).trim().replace(/\s+/g, ' ').toUpperCase();
         };
+
+        // Separa "Nome civil (Nome social)" em dois campos distintos
+        function separarNomes(nomeCompleto) {
+            const limpo = String(nomeCompleto || '').trim().replace(/;/g, ',');
+            const match = limpo.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+            if (match) {
+                return {
+                    nomeCivil: match[1].trim(),
+                    nomeSocial: match[2].trim()
+                };
+            }
+            return {
+                nomeCivil: limpo,
+                nomeSocial: limpo
+            };
+        }
 
         function showMessage(msg, isError = false) {
             const box = document.getElementById('messageBox');
@@ -288,7 +329,7 @@
                         const servidor = matrizSuap[r];
                         if (!servidor || servidor.length === 0 || !servidor[colNome]) continue;
 
-                        let nome = String(servidor[colNome] || '').replace(/;/g, ',');
+                        const { nomeSocial, nomeCivil } = separarNomes(servidor[colNome]);
                         let matricula = String(servidor[colMatricula] || '').replace(/;/g, ',');
                         let email = String(servidor[colEmail] || '').trim().replace(/;/g, ',');
                         
@@ -317,8 +358,8 @@
                             inativoVal = "0";
                         }
 
-                        // Ordem: Nome;Matrícula;Tipo de Usuário;Biblioteca;E-mail;Data de validade;Inativo
-                        let linha = `${nome};${matricula};${tipoUsuario};${bibFormatada};${email};${dtFmt};${inativoVal}\r\n`;
+                        // Ordem: Nome social;Nome civil;Matrícula;Tipo de Usuário;Biblioteca;E-mail;Data de validade;Inativo
+                        let linha = `${nomeSocial};${nomeCivil};${matricula};${tipoUsuario};${bibFormatada};${email};${dtFmt};${inativoVal}\r\n`;
                         linhasParaExportar.push(linha);
                         cont++;
                     }
@@ -379,7 +420,7 @@
                         const infoDic = dicionario[normalizeStr(aluno[colCurso])];
                         if (!infoDic || !infoDic.importar) continue;
 
-                        let nome = String(aluno[colNome] || '').replace(/;/g, ',');
+                        const { nomeSocial, nomeCivil } = separarNomes(aluno[colNome]);
                         let matricula = String(aluno[colMatricula] || '').replace(/;/g, ',');
                         let email = String(aluno[colEmail] || '').replace(/;/g, ',');
                         let situacao = normalizeStr(aluno[colSituacao] || '');
@@ -389,12 +430,12 @@
                         let bibFmt = String(nomeBiblioteca).replace(/;/g, ',');
 
                         if (modoOperacao === 'inclusao') {
-                            linhasParaExportar.push(`${nome};${matricula};${cursoFmt};${tipoFmt};${bibFmt};${email};${dataValidade};0\r\n`);
+                            linhasParaExportar.push(`${nomeSocial};${nomeCivil};${matricula};${cursoFmt};${tipoFmt};${bibFmt};${email};${dataValidade};0\r\n`);
                             cont++;
                         } else if (modoOperacao === 'atualizacao') {
                             let dtFmt = situacao === 'MATRICULADO' ? dataValidade : "";
                             let inativo = situacao === 'MATRICULADO' ? "0" : "1";
-                            linhasParaExportar.push(`${nome};${matricula};${cursoFmt};${tipoFmt};${bibFmt};${dtFmt};${inativo}\r\n`);
+                            linhasParaExportar.push(`${nomeSocial};${nomeCivil};${matricula};${cursoFmt};${tipoFmt};${bibFmt};${dtFmt};${inativo}\r\n`);
                             cont++;
                         }
                     }
